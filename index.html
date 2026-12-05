@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>НейроШеф (NeuroChef) — ИИ-сканер холодильника и персональный нутрициолог</title>
+  <style>
+    :root {
+      --primary: #108a58;
+      --primary-dark: #0a6b43;
+      --primary-light: #e7f6ef;
+      --accent: #f59e0b;
+      --bg: #f8faf9;
+      --surface: #ffffff;
+      --text: #14221c;
+      --muted: #5a6d65;
+      --border: #dfeae4;
+      --danger: #dc2626;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(16, 40, 28, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-top: 76px;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Fixed Header */
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 76px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      z-index: 1000;
+    }
+
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #19b374);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 12px rgba(16, 138, 88, 0.28);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav a {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--muted);
+      transition: color 0.2s;
+    }
+
+    .nav a:hover {
+      color: var(--primary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .phone-link {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      transition: background 0.2s, color 0.2s;
+      white-space: nowrap;
+    }
+
+    .phone-link:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .cart-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .cart-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .cart-badge {
+      background: #fff;
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 800;
+      min-width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      display: inline-grid;
+      place-items: center;
+      padding: 0 6px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      font-size: 1.2rem;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 56px 0 72px;
+      background: radial-gradient(circle at 85% 20%, #dff5ea 0%, transparent 45%),
+                  radial-gradient(circle at 10% 80%, #eef8f3 0%, transparent 40%);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      gap: 48px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3.1rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 span {
+      color: var(--primary);
+    }
+
+    .hero p.lead {
+      font-size: 1.1rem;
+      color: var(--muted);
+      margin-bottom: 28px;
+      max-width: 560px;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      border: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(16, 138, 88, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-light);
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.35rem;
+      color: var(--text);
+    }
+
+    .stat span {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Interactive Smartphone Mockup */
+    .phone-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .mode-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .mode-tab {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .mode-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .phone-frame {
+      width: 320px;
+      background: #111815;
+      border-radius: 38px;
+      padding: 12px;
+      box-shadow: 0 24px 60px rgba(16, 40, 28, 0.22);
+    }
+
+    .phone-screen {
+      background: #f6faf8;
+      border-radius: 28px;
+      padding: 16px;
+      min-height: 510px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .phone-status {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .phone-app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .phone-app-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--primary-dark);
+    }
+
+    .phone-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .scanner-box {
+      background: linear-gradient(135deg, #1b3a2e, #0f261d);
+      color: #fff;
+      border-radius: 16px;
+      padding: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scanner-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #86efac;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .ar-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ar-tag {
+      background: rgba(16, 185, 129, 0.25);
+      border: 1px solid #34d399;
+      color: #ecfdf5;
+      font-size: 0.75rem;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    .recipe-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .recipe-title {
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .recipe-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .meta-chip {
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .recipe-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .recipe-btn {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    /* Sections */
+    section {
+      padding: 72px 0;
+    }
+
+    .section-head {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 44px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.65rem, 3vw, 2.3rem);
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 1.02rem;
+    }
+
+    /* Steps & Features */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: #a7dfc4;
+    }
+
+    .step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 1.15rem;
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+    }
+
+    .card h3 {
+      font-size: 1.18rem;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .feature-list {
+      list-style: none;
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feature-list li {
+      font-size: 0.9rem;
+      color: var(--text);
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .feature-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    /* Store Section */
+    .store-section {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+
+    .filter-btn {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .product-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .product-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+      background: #fff;
+    }
+
+    .product-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .product-emoji {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: #fff;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 1.6rem;
+      flex-shrink: 0;
+    }
+
+    .product-cat {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .product-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .product-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .product-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .product-price {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .add-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: background 0.2s;
+    }
+
+    .add-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    /* Promo & Lead Form */
+    .promo-box {
+      background: linear-gradient(135deg, #0d6e46, #149661);
+      color: #fff;
+      border-radius: 24px;
+      padding: 44px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 36px;
+      align-items: center;
+      box-shadow: 0 20px 50px rgba(13, 110, 70, 0.22);
+    }
+
+    .promo-box h2 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      line-height: 1.18;
+      margin-bottom: 14px;
+    }
+
+    .promo-box p {
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 22px;
+    }
+
+    .timer {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .timer-cell {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(6px);
+      border-radius: 12px;
+      padding: 12px 16px;
+      text-align: center;
+      min-width: 74px;
+    }
+
+    .timer-cell strong {
+      display: block;
+      font-size: 1.5rem;
+      line-height: 1.1;
+    }
+
+    .timer-cell span {
+      font-size: 0.75rem;
+      opacity: 0.85;
+    }
+
+    .lead-form {
+      background: #fff;
+      color: var(--text);
+      border-radius: 18px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .lead-form h3 {
+      font-size: 1.15rem;
+    }
+
+    .input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input:focus {
+      border-color: var(--primary);
+    }
+
+    .form-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .form-success {
+      display: none;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    /* Reviews */
+    .review-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .review-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .review-author {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Footer */
+    .footer {
+      background: #101c17;
+      color: #d7e5de;
+      padding: 56px 0 28px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+      gap: 32px;
+      margin-bottom: 36px;
+    }
+
+    .footer h4 {
+      color: #fff;
+      margin-bottom: 14px;
+      font-size: 1rem;
+    }
+
+    .footer p,
+    .footer li {
+      font-size: 0.9rem;
+      color: #a9bfb5;
+    }
+
+    .footer ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer a:hover {
+      color: #34d399;
+    }
+
+    .footer-phone {
+      display: inline-block;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: #829c90;
+    }
+
+    /* Cart Drawer */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 20, 15, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 1100;
+    }
+
+    .overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 430px;
+      background: #fff;
+      transform: translateX(100%);
+      transition: transform 0.28s ease;
+      z-index: 1200;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -10px 0 40px rgba(0, 0, 0, 0.18);
+    }
+
+    .cart-drawer.open {
+      transform: translateX(0);
+    }
+
+    .cart-head {
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .close-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cart-empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 10px;
+    }
+
+    .cart-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cart-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-weight: 700;
+    }
+
+    .remove-btn {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .cart-foot {
+      padding: 18px 22px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .promo-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .promo-row button {
+      background: var(--text);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 14px;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #14221c;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 1500;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid,
+      .promo-box,
+      .grid-3,
+      .products-grid,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nav {
+        display: none;
+        position: fixed;
+        top: 76px;
+        left: 0;
+        right: 0;
+        background: #fff;
+        flex-direction: column;
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--border);
+        box-shadow: var(--shadow);
+      }
+
+      .nav.open {
+        display: flex;
+      }
+
+      .mobile-menu-btn {
+        display: inline-grid;
+        place-items: center;
+      }
+
+      .phone-link {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body id="top">
+
+  <!-- Зафиксированный хедер (кликабельный логотип, меню БЕЗ пункта "Главная", кликабельный телефон, корзина) -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="#top" class="logo" aria-label="НейроШеф — наверх">
+        <span class="logo-icon">N</span>
+        <span>НейроШеф</span>
+      </a>
+
+      <nav class="nav" id="mainNav">
+        <a href="#how">О приложении</a>
+        <a href="#modes">Режимы питания</a>
+        <a href="#catalog">Каталог</a>
+        <a href="#reviews">Отзывы</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="tel:+74951234567" class="phone-link">+7 (495) 123-45-67</a>
+        <button class="cart-btn" id="openCartBtn" type="button">
+          <span>Корзина</span>
+          <span class="cart-badge" id="cartCount">0</span>
+        </button>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Меню">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Первый экран (Hero) -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="pill">ИИ-сканер холодильника + медицинский фильтр</div>
+        <h1>Безопасный и вкусный ужин из того, что есть дома — <span>за 5 секунд</span></h1>
+        <p class="lead">
+          «НейроШеф» распознаёт продукты по фото полок, рассчитывает КБЖУ, строго исключает аллергены (лактозу, глютен, орехи) и подбирает бережные рецепты при проблемах с ЖКТ и столе №5.
+        </p>
+        <div class="hero-cta">
+          <a href="#promo" class="btn btn-primary">Скачать бесплатно</a>
+          <a href="#catalog" class="btn btn-outline">Перейти в каталог</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat">
+            <strong>5 сек</strong>
+            <span>распознавание полок</span>
+          </div>
+          <div class="stat">
+            <strong>3 режима</strong>
+            <span>ПП, без аллергенов, ЖКТ</span>
+          </div>
+          <div class="stat">
+            <strong>50 000+</strong>
+            <span>цель первых установок</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Интерактивный смартфон -->
+      <div class="phone-wrap">
+        <div class="mode-switcher" role="tablist">
+          <button class="mode-tab active" data-mode="basic" type="button">Быстрый ужин</button>
+          <button class="mode-tab" data-mode="pp" type="button">ПП + Без лактозы</button>
+          <button class="mode-tab" data-mode="gkt" type="button">Забота о ЖКТ</button>
+        </div>
+
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="phone-status">
+              <span>19:45</span>
+              <span>LTE • 100%</span>
+            </div>
+            <div class="phone-app-header">
+              <div class="phone-app-title">НейроШеф</div>
+              <div class="phone-badge" id="phoneBadge">Базовый режим</div>
+            </div>
+
+            <div class="scanner-box">
+              <div class="scanner-label">
+                <span>AR-сканер холодильника</span>
+                <span>5 сек</span>
+              </div>
+              <div class="ar-tags" id="phoneTags"></div>
+            </div>
+
+            <div class="recipe-card">
+              <div>
+                <div class="recipe-title" id="recipeTitle"></div>
+                <div class="recipe-meta" id="recipeMeta" style="margin: 8px 0;"></div>
+                <p class="recipe-desc" id="recipeDesc"></p>
+              </div>
+              <button class="recipe-btn" type="button" onclick="showToast('Демо-рецепт открыт! Скачайте приложение для пошагового режима.')">
+                Начать готовить
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Как это работает -->
+  <section id="how">
+    <div class="container">
+      <div class="section-head">
+        <h2>Как работает «НейроШеф»</h2>
+        <p>Никаких лишних походов в магазин и переплат за доставку — три шага до готового ужина.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="step-num">1</div>
+          <h3>Сфотографируйте холодильник</h3>
+          <p>Наведите камеру смартфона на полки — нейросеть за 5 секунд распознает каждый продукт и подсветит его AR-тегами.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">2</div>
+          <h3>Выберите профиль питания</h3>
+          <p>Укажите цели (ПП, дефицит калорий), непереносимость (лактоза, глютен, орехи) или включите щадящий режим «Забота о ЖКТ».</p>
+        </div>
+        <div class="card">
+          <div class="step-num">3</div>
+          <h3>Готовьте по шагам</h3>
+          <p>Получите персональный рецепт строго из ваших продуктов с точным расчётом КБЖУ, временем готовки и заменой запрещённых ингредиентов.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Эксклюзивные режимы питания -->
+  <section id="modes" style="padding-top: 12px;">
+    <div class="container">
+      <div class="section-head">
+        <h2>Эксклюзивные режимы питания</h2>
+        <p>Приложение подстраивается под ваши цели и медицинские ограничения, чтобы диета оставалась вкусной.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="step-num">🥗</div>
+          <h3>ПП и Контроль веса</h3>
+          <p>Забудьте про сухую куриную грудку и пресную гречку — худейте вкусно и разнообразно.</p>
+          <ul class="feature-list">
+            <li>Автоматический расчёт КБЖУ из остатков</li>
+            <li>Подбор блюд под дефицит калорий</li>
+            <li>Высокобелковые и кето-варианты</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="step-num">🥛</div>
+          <h3>Без аллергенов / Непереносимость</h3>
+          <p>Жёсткий фильтр исключает опасные продукты и сразу предлагает безопасные аналоги.</p>
+          <ul class="feature-list">
+            <li>Фильтры «Без лактозы» и «Без глютена»</li>
+            <li>Исключение сахара, орехов, рыбы, яиц</li>
+            <li>Умная ИИ-замена ингредиентов</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="step-num">💚</div>
+          <h3>Забота о ЖКТ (Щадящий режим)</h3>
+          <p>Бережные рецепты для людей с гастритом, рефлюксом, панкреатитом и столом №5.</p>
+          <ul class="feature-list">
+            <li>Без жареного, острого и кислого</li>
+            <li>Только пар, тушение и запекание</li>
+            <li>Комфортный ужин без тяжести и боли</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Интернет-магазин (12 позиций + рабочая корзина) -->
+  <section id="catalog" class="store-section">
+    <div class="container">
+      <div class="section-head">
+        <h2>Интернет-магазин «НейроШеф»</h2>
+        <p>Подписки PRO, персональные гайды от нутрициологов и фирменные аксессуары для умной кухни. Используйте промокод <strong>NEURO10</strong> в корзине для скидки 10%.</p>
+      </div>
+
+      <div class="filter-bar" id="filterBar">
+        <button class="filter-btn active" data-cat="Все" type="button">Все (12)</button>
+        <button class="filter-btn" data-cat="Подписки" type="button">Подписки</button>
+        <button class="filter-btn" data-cat="Гайды" type="button">Гайды</button>
+        <button class="filter-btn" data-cat="Аксессуары" type="button">Аксессуары</button>
+        <button class="filter-btn" data-cat="Услуги и подарки" type="button">Услуги и подарки</button>
+      </div>
+
+      <div class="products-grid" id="productsGrid"></div>
+    </div>
+  </section>
+
+  <!-- Специальная акция с таймером и формой захвата лидов -->
+  <section id="promo">
+    <div class="container">
+      <div class="promo-box">
+        <div>
+          <div class="pill" style="background: rgba(255,255,255,0.2); color: #fff;">Специальное предложение</div>
+          <h2>Подписка «НейроШеф PRO» со скидкой 40% + гайд «Стол №5» в подарок</h2>
+          <p>Оставьте контакты, чтобы получить ссылку на бесплатное скачивание приложения (App Store / Google Play / RuStore) и зафиксировать скидку на годовой доступ.</p>
+          <div class="timer" aria-label="Таймер до конца акции">
+            <div class="timer-cell"><strong id="tHours">05</strong><span>часов</span></div>
+            <div class="timer-cell"><strong id="tMins">42</strong><span>минут</span></div>
+            <div class="timer-cell"><strong id="tSecs">18</strong><span>секунд</span></div>
+          </div>
+        </div>
+
+        <form class="lead-form" id="leadForm">
+          <h3>Получить доступ и скидку 40%</h3>
+          <input class="input" type="text" name="name" placeholder="Ваше имя" required />
+          <input class="input" type="tel" name="phone" placeholder="+7 (___) ___-__-__" required />
+          <input class="input" type="email" name="email" placeholder="Ваш Email" required />
+          <button class="btn btn-primary" type="submit" style="width: 100%;">Зафиксировать скидку</button>
+          <div class="form-note">Нажимая кнопку, вы соглашаетесь на обработку контактных данных.</div>
+          <div class="form-success" id="leadSuccess">Спасибо! Ссылка на скачивание и промокод отправлены на ваш Email.</div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Отзывы / Сценарии использования -->
+  <section id="reviews" style="padding-top: 12px;">
+    <div class="container">
+      <div class="section-head">
+        <h2>Реальные истории пользователей</h2>
+        <p>Как «НейроШеф» помогает экономить время, бюджет и беречь здоровье каждый вечер.</p>
+      </div>
+      <div class="grid-3">
+        <div class="review-card">
+          <div>
+            <span class="review-tag">Быстрый ужин за 15 мин</span>
+            <p>«После работы открыла холодильник — там только яйца, сливки, шпинат и черри. Вместо дорогой доставки отсканировала полку и за 15 минут приготовила итальянскую фриттату!»</p>
+          </div>
+          <div class="review-author">
+            <div class="avatar">А</div>
+            <div>
+              <strong>Аня, 27 лет</strong>
+              <div style="font-size:0.82rem; color: var(--muted);">Базовый режим</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div>
+            <span class="review-tag">ПП + Без лактозы</span>
+            <p>«На дефиците калорий и без лактозы казалось, что осталась только сухая грудка. Включила фильтры — и за 25 минут получила нежный крем-суп из брокколи на овсяном молоке (280 ккал).»</p>
+          </div>
+          <div class="review-author">
+            <div class="avatar">К</div>
+            <div>
+              <strong>Катя, 26 лет</strong>
+              <div style="font-size:0.82rem; color: var(--muted);">Режим ПП и непереносимость</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div>
+            <span class="review-tag">Забота о ЖКТ / Стол №5</span>
+            <p>«При чувствительном желудке каждый ужин был квестом. В щадящем режиме приложение убрало всё жареное и предложило воздушное паровое суфле из индейки с тыквенным пюре. То, что нужно!»</p>
+          </div>
+          <div class="review-author">
+            <div class="avatar">И</div>
+            <div>
+              <strong>Игорь, 33 года</strong>
+              <div style="font-size:0.82rem; color: var(--muted);">Щадящий режим ЖКТ</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Футер с контактами и кликабельным телефоном -->
+  <footer class="footer" id="contacts">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="#top" class="logo" style="color:#fff; margin-bottom:14px;">
+            <span class="logo-icon">N</span>
+            <span>НейроШеф</span>
+          </a>
+          <p>Стартап-проект мобильного приложения с ИИ-сканером холодильника, подсчётом КБЖУ и медицинскими фильтрами питания.</p>
+        </div>
+
+        <div>
+          <h4>Навигация</h4>
+          <ul>
+            <li><a href="#how">О приложении</a></li>
+            <li><a href="#modes">Режимы питания</a></li>
+            <li><a href="#catalog">Каталог товаров</a></li>
+            <li><a href="#reviews">Отзывы</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Контакты</h4>
+          <a href="tel:+74951234567" class="footer-phone">+7 (495) 123-45-67</a>
+          <ul>
+            <li><a href="mailto:hello@neurochef.ru">hello@neurochef.ru</a></li>
+            <li>г. Москва, ул. Усачёва, д. 64</li>
+            <li>Ежедневно с 09:00 до 21:00</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Реквизиты компании</h4>
+          <p>ООО «НейроШеф Технологии»<br />ИНН 7704123456 • ОГРН 1267700123456<br />App Store • Google Play • RuStore</p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 «НейроШеф» (NeuroChef). Все права защищены.</span>
+        <span>Учебный стартап-проект</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Выдвижная корзина -->
+  <div class="overlay" id="cartOverlay"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Корзина">
+    <div class="cart-head">
+      <h3>Корзина</h3>
+      <button class="close-btn" id="closeCartBtn" type="button" aria-label="Закрыть">✕</button>
+    </div>
+
+    <div class="cart-items" id="cartItems"></div>
+
+    <div class="cart-foot">
+      <div class="promo-row">
+        <input class="input" type="text" id="promoInput" placeholder="Промокод (например, NEURO10)" />
+        <button type="button" id="applyPromoBtn">Применить</button>
+      </div>
+      <div id="promoStatus" style="font-size:0.82rem; color: var(--primary-dark); font-weight:600;"></div>
+
+      <div class="total-row">
+        <span>Итого:</span>
+        <span id="cartTotal">0 ₽</span>
+      </div>
+
+      <form id="checkoutForm" style="display:flex; flex-direction:column; gap:10px;">
+        <input class="input" type="text" id="orderName" placeholder="Ваше имя" required />
+        <input class="input" type="tel" id="orderPhone" placeholder="Телефон для подтверждения" required />
+        <button class="btn btn-primary" type="submit" style="width:100%;">Оформить заказ</button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // 1. Интерактивный смартфон (3 режима из брифа и видеороликов)
+    const phoneModes = {
+      basic: {
+        badge: "Базовый режим",
+        tags: ["Яйца (3)", "Сливки (1)", "Шпинат", "Томаты черри", "Сыр"],
+        title: "Итальянская фриттата со шпинатом и черри",
+        meta: ["15 мин", "Легко", "5 из 5 продуктов"],
+        desc: "Быстрый и вкусный ужин из остатков в холодильнике без лишних походов в магазин и переплат за доставку."
+      },
+      pp: {
+        badge: "ПП и Без лактозы",
+        tags: ["Куриное филе (3)", "Брокколи (1)", "Овсяное молоко", "Кабачок"],
+        title: "Крем-суп из брокколи на овсяном молоке + курица",
+        meta: ["280 ккал", "0% лактозы", "25 мин"],
+        desc: "ИИ исключил обычное молоко, автоматически рассчитал КБЖУ и собрал ресторанный ПП-ужин."
+      },
+      gkt: {
+        badge: "Забота о ЖКТ • Стол №5",
+        tags: ["Индейка", "Тыква", "Рис", "Кабачок"],
+        title: "Нежное паровое суфле из индейки с тыквенным пюре",
+        meta: ["Щадящий режим", "На пару", "Без жарки"],
+        desc: "Исключены острое, кислое и тяжёлое. Мягкий и безопасный ужин при гастрите и чувствительном желудке."
+      }
+    };
+
+    function renderPhoneMode(modeKey) {
+      const m = phoneModes[modeKey];
+      document.getElementById("phoneBadge").textContent = m.badge;
+      document.getElementById("phoneTags").innerHTML = m.tags.map(t => `<span class="ar-tag">${t}</span>`).join("");
+      document.getElementById("recipeTitle").textContent = m.title;
+      document.getElementById("recipeMeta").innerHTML = m.meta.map(x => `<span class="meta-chip">${x}</span>`).join("");
+      document.getElementById("recipeDesc").textContent = m.desc;
+    }
+
+    document.querySelectorAll(".mode-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderPhoneMode(btn.dataset.mode);
+      });
+    });
+    renderPhoneMode("basic");
+
+    // 2. Каталог интернет-магазина (12 позиций)
+    const products = [
+      { id: 1, title: "Подписка «НейроШеф PRO» (1 месяц)", category: "Подписки", price: 390, emoji: "⚡", desc: "Безлимитное AR-сканирование полок, расчёт КБЖУ и все медицинские фильтры." },
+      { id: 2, title: "Подписка «НейроШеф PRO» (1 год, −40%)", category: "Подписки", price: 2790, emoji: "👑", desc: "Годовой доступ ко всем эксклюзивным режимам питания с максимальной выгодой." },
+      { id: 3, title: "Семейная подписка «НейроШеф Family»", category: "Подписки", price: 590, emoji: "👨‍👩‍👧‍👦", desc: "До 4 независимых профилей питания (например, ПП, детский стол и стол №5)." },
+      { id: 4, title: "Разбор рациона с нутрициологом (онлайн)", category: "Услуги и подарки", price: 2490, emoji: "🩺", desc: "60-минутная консультация специалиста и индивидуальная настройка фильтров в приложении." },
+      { id: 5, title: "Гайд «Стол №5: вкусно без боли» (PDF)", category: "Гайды", price: 590, emoji: "📖", desc: "50 бережных рецептов на пару и в духовке для комфортного пищеварения." },
+      { id: 6, title: "Сборник «Без лактозы и глютена за 20 мин»", category: "Гайды", price: 590, emoji: "🌾", desc: "Проверенные замены молочных продуктов и пшеничной муки на каждый день." },
+      { id: 7, title: "План питания «ПП и дефицит калорий на 30 дней»", category: "Гайды", price: 790, emoji: "🥗", desc: "Готовое меню со списками покупок и точным балансом белков, жиров и углеводов." },
+      { id: 8, title: "Умные кухонные весы NeuroChef (Bluetooth)", category: "Аксессуары", price: 2990, emoji: "⚖️", desc: "Автоматически передают вес продуктов прямо в приложение для точного КБЖУ." },
+      { id: 9, title: "Набор стеклянных контейнеров для ПП (5 шт.)", category: "Аксессуары", price: 1890, emoji: "🍱", desc: "Герметичные контейнеры из боросиликатного стекла с разметкой порций." },
+      { id: 10, title: "Силиконовая пароварка-вставка для ЖКТ", category: "Аксессуары", price: 1190, emoji: "🍲", desc: "Удобная вставка в любую кастрюлю для бережного приготовления без масла." },
+      { id: 11, title: "Фирменный фартук «НейроШеф» (100% хлопок)", category: "Аксессуары", price: 1490, emoji: "👨‍🍳", desc: "Плотный износостойкий хлопок в фирменном изумрудном цвете с карманом." },
+      { id: 12, title: "Подарочный сертификат «PRO + Гайд»", category: "Услуги и подарки", price: 1990, emoji: "🎁", desc: "Электронный сертификат на 6 месяцев подписки PRO и любой сборник рецептов." }
+    ];
+
+    let activeCategory = "Все";
+    let cart = [];
+    let promoDiscount = 0;
+
+    function formatPrice(num) {
+      return num.toLocaleString("ru-RU") + " ₽";
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productsGrid");
+      const filtered = activeCategory === "Все" ? products : products.filter(p => p.category === activeCategory);
+      grid.innerHTML = filtered.map(p => `
+        <article class="product-card">
+          <div>
+            <div class="product-top">
+              <div class="product-emoji">${p.emoji}</div>
+              <span class="product-cat">${p.category}</span>
+            </div>
+            <h3 class="product-title" style="margin-top: 14px;">${p.title}</h3>
+            <p class="product-desc">${p.desc}</p>
+          </div>
+          <div class="product-footer">
+            <div class="product-price">${formatPrice(p.price)}</div>
+            <button class="add-btn" type="button" onclick="addToCart(${p.id})">В корзину</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCategory = btn.dataset.cat;
+        renderProducts();
+      });
+    });
+
+    // 3. Корзина
+    function addToCart(id) {
+      const existing = cart.find(item => item.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        const prod = products.find(p => p.id === id);
+        cart.push({ ...prod, qty: 1 });
+      }
+      renderCart();
+      showToast("Товар добавлен в корзину");
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(i => i.id !== id);
+      }
+      renderCart();
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(i => i.id !== id);
+      renderCart();
+    }
+
+    function renderCart() {
+      const count = cart.reduce((sum, i) => sum + i.qty, 0);
+      document.getElementById("cartCount").textContent = count;
+
+      const list = document.getElementById("cartItems");
+      if (cart.length === 0) {
+        list.innerHTML = `<div class="cart-empty">Корзина пока пуста.<br/>Выберите подписку или товары в каталоге.</div>`;
+      } else {
+        list.innerHTML = cart.map(item => `
+          <div class="cart-item">
+            <div class="cart-item-row">
+              <strong>${item.title}</strong>
+              <button class="remove-btn" type="button" onclick="removeFromCart(${item.id})">Удалить</button>
+            </div>
+            <div class="cart-item-row">
+              <div class="qty-controls">
+                <button class="qty-btn" type="button" onclick="changeQty(${item.id}, -1)">−</button>
+                <span>${item.qty}</span>
+                <button class="qty-btn" type="button" onclick="changeQty(${item.id}, 1)">+</button>
+              </div>
+              <strong>${formatPrice(item.price * item.qty)}</strong>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const total = Math.round(subtotal * (1 - promoDiscount));
+      document.getElementById("cartTotal").textContent = formatPrice(total);
+    }
+
+    const cartDrawer = document.getElementById("cartDrawer");
+    const cartOverlay = document.getElementById("cartOverlay");
+
+    function openCart() {
+      cartDrawer.classList.add("open");
+      cartOverlay.classList.add("open");
+    }
+
+    function closeCart() {
+      cartDrawer.classList.remove("open");
+      cartOverlay.classList.remove("open");
+    }
+
+    document.getElementById("openCartBtn").addEventListener("click", openCart);
+    document.getElementById("closeCartBtn").addEventListener("click", closeCart);
+    cartOverlay.addEventListener("click", closeCart);
+
+    document.getElementById("applyPromoBtn").addEventListener("click", () => {
+      const code = document.getElementById("promoInput").value.trim().toUpperCase();
+      const status = document.getElementById("promoStatus");
+      if (code === "NEURO10") {
+        promoDiscount = 0.10;
+        status.textContent = "Промокод NEURO10 применён: скидка 10%!";
+        status.style.color = "#0a6b43";
+      } else {
+        promoDiscount = 0;
+        status.textContent = "Промокод не найден. Попробуйте NEURO10.";
+        status.style.color = "#dc2626";
+      }
+      renderCart();
+    });
+
+    document.getElementById("checkoutForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (cart.length === 0) {
+        showToast("Сначала добавьте товары в корзину");
+        return;
+      }
+      const name = document.getElementById("orderName").value.trim();
+      cart = [];
+      promoDiscount = 0;
+      document.getElementById("promoInput").value = "";
+      document.getElementById("promoStatus").textContent = "";
+      e.target.reset();
+      renderCart();
+      closeCart();
+      showToast(`Спасибо, ${name}! Заказ успешно оформлен.`);
+    });
+
+    // 4. Форма лидогенерации и таймер
+    document.getElementById("leadForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      document.getElementById("leadSuccess").style.display = "block";
+      e.target.reset();
+      showToast("Заявка отправлена!");
+    });
+
+    let remainingSeconds = 5 * 3600 + 42 * 60 + 18;
+    setInterval(() => {
+      if (remainingSeconds > 0) remainingSeconds--;
+      const h = String(Math.floor(remainingSeconds / 3600)).padStart(2, "0");
+      const m = String(Math.floor((remainingSeconds % 3600) / 60)).padStart(2, "0");
+      const s = String(remainingSeconds % 60).padStart(2, "0");
+      document.getElementById("tHours").textContent = h;
+      document.getElementById("tMins").textContent = m;
+      document.getElementById("tSecs").textContent = s;
+    }, 1000);
+
+    // 5. Мобильное меню и уведомления
+    const nav = document.getElementById("mainNav");
+    document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+      nav.classList.toggle("open");
+    });
+    nav.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", () => nav.classList.remove("open"));
+    });
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2800);
+    }
+
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
